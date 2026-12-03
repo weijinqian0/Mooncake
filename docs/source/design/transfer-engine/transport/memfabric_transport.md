@@ -127,6 +127,32 @@ export LD_LIBRARY_PATH=$SITE_PKG/memfabric_hybrid/lib:$LD_LIBRARY_PATH
 source /usr/local/Ascend/ascend-toolkit/set_env.sh
 ```
 
+## Experimental local sparse copy adapter
+
+`mooncake.memfabric_sparse_copy.MemFabricSparseCopy` supports the independent
+Host buffer proposed for vLLM-Ascend HiSparse in
+[RFC #6064](https://github.com/kvcache-ai/Mooncake/issues/6064). It allocates
+Host memory through MemFabric Acc Offload, obtains its NPU-visible address, and
+can register the same aligned region with a TENT TransferEngine using the
+ordinary MemFabric transport. This path does not use TENT's GVA mode or a Store
+pooled block buffer.
+
+Pass a configured, single-rank `memfabric_hybrid.offload.OffloadConfig` and an
+already initialized TENT TransferEngine. `allocate_host_region(size)` returns
+the CPU address for remote writes and `mapped_address(offset, length)` for
+device-side sparse-copy descriptors. `sparse_copy` accepts one-dimensional,
+contiguous NPU tensors for source addresses (`int64`), destination addresses
+(`int64`), lengths (`int32`), and count (`int32`, one element). The count must
+not exceed the descriptor capacities.
+
+The caller must wait for the remote WRITE to complete before submitting
+`sparse_copy`, order the copy before its device consumers, and keep every
+referenced destination alive until the copy completes. `close()` synchronizes
+submitted device work before unregistering and releasing the Host mapping;
+remote WRITEs must also have completed before closing. Shared multi-rank
+mapping, end-to-end HiSparse integration, and NPU performance validation are
+still outstanding.
+
 ## Verification
 
 ### Unit Tests

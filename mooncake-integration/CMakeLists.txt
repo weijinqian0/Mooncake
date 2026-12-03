@@ -292,6 +292,19 @@ if(WITH_TE)
     COMPONENT python)
 endif()
 
+if(WITH_TE AND USE_MEMFABRIC)
+  install(
+    FILES "${CMAKE_CURRENT_SOURCE_DIR}/../python/mooncake/memfabric_sparse_copy.py"
+    DESTINATION ${MOONCAKE_PYTHON_INSTALL_DIR}
+    COMPONENT python)
+  if(BUILD_UNIT_TESTS)
+    add_test(
+      NAME memfabric_sparse_copy_python_test
+      COMMAND ${Python3_EXECUTABLE}
+              ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memfabric_sparse_copy.py)
+  endif()
+endif()
+
 # Keep Engram available in both direct CMake installs and PEP 517 wheels.
 install(
   FILES "${CMAKE_CURRENT_SOURCE_DIR}/../python/mooncake/engram.py"

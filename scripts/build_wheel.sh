@@ -344,6 +344,7 @@ MIGRATED_PYTHON_MODULES=(
     py.typed
     engine.pyi
     engram.py
+    memfabric_sparse_copy.py
     structured_object_store.py
     _structured_ranges.py
     _fast_copy.c
